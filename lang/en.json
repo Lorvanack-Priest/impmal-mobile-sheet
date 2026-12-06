@@ -1,0 +1,57 @@
+{
+  "IMM": {
+    "SheetLabel": "Mobile Sheet",
+    "Tab": { "stats": "Stats", "skills": "Skills", "combat": "Combat", "gear": "Gear", "chat": "Chat" },
+    "Characteristics": "Characteristics",
+    "Status": "Status",
+    "Criticals": "Criticals",
+    "Resolve": "Resolve",
+    "WarpCharge": "Warp Charge",
+    "FilterSkills": "Search skills…",
+    "Specialisation": "Specialisation",
+    "Weapons": "Weapons",
+    "NoWeapons": "No weapons.",
+    "NotEquipped": "not equipped",
+    "Mag": "Magazine",
+    "TraitAttacks": "Attacks",
+    "Powers": "Psychic Powers",
+    "WarpTest": "Warp",
+    "Purge": "Purge",
+    "Rating": "Rating",
+    "Usable": "Tests from items",
+    "Inventory": "Inventory",
+    "NoGear": "Nothing carried.",
+    "Equipped": "equipped",
+    "Talents": "Talents",
+    "OpenFullChat": "Open full chat",
+    "NoChat": "No messages yet.",
+    "PickActor": "Choose a character",
+    "PickActorHint": "Which character do you want to play on this device?",
+    "Menu": {
+      "Title": "Menu",
+      "Hint": "Rolls made here go to the game's chat for everyone.",
+      "SwitchCharacter": "Switch character",
+      "DesktopView": "Switch to desktop view",
+      "DisableCanvas": "Turn off the map on this device (faster)",
+      "EnableCanvas": "Turn the map back on for this device",
+      "FullSheet": "Open the full system sheet"
+    },
+    "Notify": {
+      "NoActor": "You don't own any characters in this world. Ask your GM to give you ownership of one.",
+      "DesktopView": "Desktop view. Reload the page to go back to the mobile sheet."
+    },
+    "Settings": {
+      "Mode": {
+        "Name": "Mobile mode on this device",
+        "Hint": "Auto opens the full-screen mobile sheet on phones and small tablets. Always forces it (useful for testing on a desktop). Never keeps the normal Foundry interface.",
+        "Auto": "Auto (phones)",
+        "Always": "Always",
+        "Never": "Never"
+      },
+      "GMAuto": {
+        "Name": "Use mobile mode for the GM too",
+        "Hint": "By default, Auto mode is skipped for GM users so the GM never gets locked into a player view."
+      }
+    }
+  }
+}

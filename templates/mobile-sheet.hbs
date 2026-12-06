@@ -1,0 +1,218 @@
+<div class="imm-root">
+  <header class="imm-header">
+    <img class="imm-portrait" src="{{actor.img}}" alt="">
+    <div class="imm-identity">
+      <h1>{{actor.name}}</h1>
+      {{#if subtitle}}<div class="imm-subtitle">{{subtitle}}</div>{{/if}}
+    </div>
+    <button type="button" class="imm-icon-btn" data-action="openMenu" aria-label="{{localize "IMM.Menu.Title"}}">
+      <i class="fa-solid fa-ellipsis-vertical"></i>
+    </button>
+  </header>
+
+  <main class="imm-panels">
+    {{!-- ================= STATS ================= --}}
+    <section class="imm-panel {{#if (eq activeTab "stats")}}active{{/if}}" data-tab="stats">
+      <h2>{{localize "IMM.Characteristics"}}</h2>
+      <div class="imm-char-grid">
+        {{#each characteristics}}
+        <button type="button" class="imm-char" data-action="rollCharacteristic" data-key="{{key}}" aria-label="{{name}} {{total}}">
+          <span class="imm-char-abbrev">{{abbrev}}</span>
+          <span class="imm-char-total">{{total}}</span>
+          <span class="imm-char-bonus">{{bonus}}</span>
+        </button>
+        {{/each}}
+      </div>
+
+      <h2>{{localize "IMM.Status"}}</h2>
+      <div class="imm-vitals">
+        {{#each vitals}}
+        <div class="imm-vital">
+          <div class="imm-vital-label">{{label}}</div>
+          <div class="imm-stepper">
+            <button type="button" data-action="adjust" data-path="{{path}}" data-delta="-1" {{#unless ../editable}}disabled{{/unless}} aria-label="-1">−</button>
+            <div class="imm-vital-value">
+              <input type="number" inputmode="numeric" name="{{path}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>
+              {{#if hasMax}}<span class="imm-max">/ {{max}}</span>{{/if}}
+            </div>
+            <button type="button" data-action="adjust" data-path="{{path}}" data-delta="1" {{#unless ../editable}}disabled{{/unless}} aria-label="+1">+</button>
+          </div>
+        </div>
+        {{/each}}
+        {{#if hasSolars}}
+        <div class="imm-vital">
+          <div class="imm-vital-label">{{localize "IMPMAL.Solars"}}</div>
+          <div class="imm-vital-value wide">
+            <input type="number" inputmode="numeric" name="system.solars" value="{{solars}}" {{#unless editable}}disabled{{/unless}}>
+          </div>
+        </div>
+        {{/if}}
+      </div>
+
+      <div class="imm-quick">
+        <button type="button" class="imm-btn" data-action="rollInitiative"><i class="fa-solid fa-bolt"></i> {{localize "IMPMAL.Initiative"}} <span class="imm-pill">{{initiative}}</span></button>
+        <button type="button" class="imm-btn" data-action="rollDodge"><i class="fa-solid fa-person-running"></i> {{localize "IMPMAL.Dodge"}}</button>
+      </div>
+    </section>
+
+    {{!-- ================= SKILLS ================= --}}
+    <section class="imm-panel {{#if (eq activeTab "skills")}}active{{/if}}" data-tab="skills">
+      <input type="search" class="imm-skill-filter" placeholder="{{localize "IMM.FilterSkills"}}" aria-label="{{localize "IMM.FilterSkills"}}">
+      <ul class="imm-list">
+        {{#each skills}}
+        <li class="imm-skill" data-search="{{search}}">
+          <button type="button" class="imm-row" data-action="rollSkill" data-key="{{key}}">
+            <span class="imm-row-main">
+              <span class="imm-row-name">{{label}}</span>
+              <span class="imm-row-meta">{{characteristic}}{{#if advances}} · {{advances}} adv{{/if}}</span>
+            </span>
+            <span class="imm-target">{{total}}</span>
+          </button>
+          {{#each specialisations}}
+          <button type="button" class="imm-row imm-spec" data-action="rollSkill" data-item-id="{{id}}">
+            <span class="imm-row-main">
+              <span class="imm-row-name">{{name}}</span>
+              <span class="imm-row-meta">{{localize "IMM.Specialisation"}}{{#if advances}} · {{advances}} adv{{/if}}</span>
+            </span>
+            <span class="imm-target">{{total}}</span>
+          </button>
+          {{/each}}
+        </li>
+        {{/each}}
+      </ul>
+    </section>
+
+    {{!-- ================= COMBAT ================= --}}
+    <section class="imm-panel {{#if (eq activeTab "combat")}}active{{/if}}" data-tab="combat">
+      <div class="imm-quick">
+        <button type="button" class="imm-btn" data-action="rollInitiative"><i class="fa-solid fa-bolt"></i> {{localize "IMPMAL.Initiative"}}</button>
+        <button type="button" class="imm-btn" data-action="rollDodge"><i class="fa-solid fa-person-running"></i> {{localize "IMPMAL.Dodge"}}</button>
+      </div>
+
+      <h2>{{localize "IMM.Weapons"}}</h2>
+      {{#unless weapons.length}}<p class="imm-empty">{{localize "IMM.NoWeapons"}}</p>{{/unless}}
+      {{#each weapons}}
+      <div class="imm-card {{#unless equipped}}unequipped{{/unless}}" data-item-id="{{id}}">
+        <button type="button" class="imm-card-roll" data-action="rollWeapon">
+          <img src="{{img}}" alt="">
+          <span class="imm-row-main">
+            <span class="imm-row-name">{{name}}</span>
+            <span class="imm-row-meta">{{#if spec}}{{spec}} · {{/if}}{{localize "IMPMAL.Damage"}} {{damage}}{{#if range}} · {{range}}{{/if}}{{#unless equipped}} · {{localize "IMM.NotEquipped"}}{{/unless}}</span>
+          </span>
+          {{#if target}}<span class="imm-target">{{target}}</span>{{/if}}
+        </button>
+        {{#if traits}}<div class="imm-traits">{{traits}}</div>{{/if}}
+        {{#if isRanged}}{{#if magMax}}
+        <div class="imm-mag">
+          <span>{{localize "IMM.Mag"}}</span>
+          <div class="imm-stepper small">
+            <button type="button" data-action="adjustMag" data-delta="-1" {{#unless @root.editable}}disabled{{/unless}}>−</button>
+            <span class="imm-mag-value">{{magCurrent}} / {{magMax}}</span>
+            <button type="button" data-action="adjustMag" data-delta="1" {{#unless @root.editable}}disabled{{/unless}}>+</button>
+          </div>
+        </div>
+        {{/if}}{{/if}}
+      </div>
+      {{/each}}
+
+      {{#if traitAttacks.length}}
+      <h2>{{localize "IMM.TraitAttacks"}}</h2>
+      {{#each traitAttacks}}
+      <div class="imm-card" data-item-id="{{id}}">
+        <button type="button" class="imm-card-roll" data-action="rollTrait">
+          <img src="{{img}}" alt="">
+          <span class="imm-row-main">
+            <span class="imm-row-name">{{name}}</span>
+            {{#if damage}}<span class="imm-row-meta">{{localize "IMPMAL.Damage"}} {{damage}}</span>{{/if}}
+          </span>
+          {{#if target}}<span class="imm-target">{{target}}</span>{{/if}}
+        </button>
+      </div>
+      {{/each}}
+      {{/if}}
+
+      {{#if hasPowers}}
+      <h2>{{localize "IMM.Powers"}}</h2>
+      <div class="imm-quick">
+        <button type="button" class="imm-btn" data-action="rollWarp"><i class="fa-solid fa-hurricane"></i> {{localize "IMM.WarpTest"}}</button>
+        <button type="button" class="imm-btn" data-action="purge"><i class="fa-solid fa-fire"></i> {{localize "IMM.Purge"}}</button>
+      </div>
+      {{#each powers}}
+      <div class="imm-card" data-item-id="{{id}}">
+        <button type="button" class="imm-card-roll" data-action="rollPower">
+          <img src="{{img}}" alt="">
+          <span class="imm-row-main">
+            <span class="imm-row-name">{{name}}</span>
+            <span class="imm-row-meta">{{#if discipline}}{{discipline}} · {{/if}}{{localize "IMM.Rating"}} {{rating}}{{#if difficulty}} · {{difficulty}}{{/if}}</span>
+            {{#if range}}<span class="imm-row-meta">{{range}}{{#if duration}} · {{duration}}{{/if}}</span>{{/if}}
+          </span>
+        </button>
+      </div>
+      {{/each}}
+      {{/if}}
+    </section>
+
+    {{!-- ================= GEAR ================= --}}
+    <section class="imm-panel {{#if (eq activeTab "gear")}}active{{/if}}" data-tab="gear">
+      {{#if usable.length}}
+      <h2>{{localize "IMM.Usable"}}</h2>
+      {{#each usable}}
+      <div class="imm-card" data-item-id="{{id}}" data-uuid="{{uuid}}">
+        <button type="button" class="imm-card-roll" data-action="useItem">
+          <img src="{{img}}" alt="">
+          <span class="imm-row-main">
+            <span class="imm-row-name">{{name}}</span>
+            {{#if label}}<span class="imm-row-meta">{{label}}</span>{{/if}}
+          </span>
+          <i class="fa-solid fa-dice-d20 imm-dice"></i>
+        </button>
+      </div>
+      {{/each}}
+      {{/if}}
+
+      <h2>{{localize "IMM.Inventory"}}</h2>
+      {{#unless gear.length}}<p class="imm-empty">{{localize "IMM.NoGear"}}</p>{{/unless}}
+      <ul class="imm-list">
+        {{#each gear}}
+        <li class="imm-row static" data-item-id="{{id}}">
+          <img src="{{img}}" alt="">
+          <span class="imm-row-main">
+            <span class="imm-row-name">{{name}}</span>
+            <span class="imm-row-meta">{{type}}{{#if equipped}} · {{localize "IMM.Equipped"}}{{/if}}</span>
+          </span>
+          {{#if (gt quantity 1)}}<span class="imm-pill">×{{quantity}}</span>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+
+      {{#if talents.length}}
+      <h2>{{localize "IMM.Talents"}}</h2>
+      <ul class="imm-list">
+        {{#each talents}}
+        <li class="imm-row static"><img src="{{img}}" alt=""><span class="imm-row-main"><span class="imm-row-name">{{name}}</span></span></li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </section>
+
+    {{!-- ================= CHAT ================= --}}
+    <section class="imm-panel {{#if (eq activeTab "chat")}}active{{/if}}" data-tab="chat">
+      <div class="imm-quick">
+        <button type="button" class="imm-btn" data-action="openFullChat"><i class="fa-solid fa-up-right-from-square"></i> {{localize "IMM.OpenFullChat"}}</button>
+      </div>
+      <ol class="imm-chat chat-log">
+        {{#each chat}}{{{this}}}{{else}}<p class="imm-empty">{{localize "IMM.NoChat"}}</p>{{/each}}
+      </ol>
+    </section>
+  </main>
+
+  <nav class="imm-tabs">
+    {{#each tabs}}
+    <button type="button" class="imm-tab {{#if active}}active{{/if}}" data-action="switchTab" data-tab="{{id}}">
+      <i class="fa-solid {{icon}}"></i>
+      <span>{{label}}</span>
+      {{#if (eq id "chat")}}<span class="imm-badge" {{#unless @root.unread}}hidden{{/unless}}>{{@root.unread}}</span>{{/if}}
+    </button>
+    {{/each}}
+  </nav>
+</div>

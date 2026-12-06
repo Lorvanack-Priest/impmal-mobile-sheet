@@ -1,0 +1,17 @@
+{
+  "id": "impmal-mobile-sheet",
+  "title": "Imperium Maledictum: Mobile Sheet",
+  "description": "A phone-friendly character sheet for Warhammer 40,000: Imperium Maledictum. Players open the Foundry world on their phone and get a full-screen, touch-sized sheet. Every Test runs through the system's own roll code, so results post to the game's chat exactly like rolls from the normal sheet.",
+  "version": "0.1.0",
+  "authors": [{ "name": "Lorvanack" }],
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "relationships": {
+    "systems": [{ "id": "impmal", "type": "system", "compatibility": { "minimum": "4.0.0" } }]
+  },
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/mobile.css"],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
+  "url": "",
+  "manifest": "",
+  "download": ""
+}

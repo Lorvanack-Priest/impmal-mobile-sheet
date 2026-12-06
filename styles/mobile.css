@@ -1,0 +1,462 @@
+/* =========================================================
+   Imperium Maledictum: Mobile Sheet
+   ========================================================= */
+
+.impmal-mobile-sheet {
+  --imm-bg: #14110f;
+  --imm-surface: #1f1a16;
+  --imm-surface-2: #2a231d;
+  --imm-border: #3d3228;
+  --imm-text: #ece3d3;
+  --imm-muted: #a8998a;
+  --imm-accent: #c9a24a;
+  --imm-accent-strong: #e2bb5c;
+  --imm-danger: #b3403a;
+  --imm-tap: 48px;
+  --imm-radius: 10px;
+  color: var(--imm-text);
+  font-family: var(--font-body, "Signika", system-ui, sans-serif);
+}
+
+.impmal-mobile-sheet .window-content {
+  padding: 0;
+  background: var(--imm-bg);
+  overflow: hidden;
+}
+
+.impmal-mobile-sheet .imm-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--imm-bg);
+}
+
+/* ---------- Header ---------- */
+.impmal-mobile-sheet .imm-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  background: linear-gradient(180deg, #2b2119, var(--imm-surface));
+  border-bottom: 2px solid var(--imm-accent);
+  flex: 0 0 auto;
+}
+.impmal-mobile-sheet .imm-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--imm-accent);
+  flex: 0 0 auto;
+}
+.impmal-mobile-sheet .imm-identity { flex: 1; min-width: 0; }
+.impmal-mobile-sheet .imm-identity h1 {
+  margin: 0;
+  border: none;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--imm-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.impmal-mobile-sheet .imm-subtitle {
+  font-size: 0.85rem;
+  color: var(--imm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Generic controls ---------- */
+.impmal-mobile-sheet button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.impmal-mobile-sheet .imm-icon-btn {
+  width: var(--imm-tap);
+  height: var(--imm-tap);
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--imm-border);
+  background: var(--imm-surface-2);
+  font-size: 1.2rem;
+}
+.impmal-mobile-sheet .imm-btn {
+  flex: 1;
+  min-height: var(--imm-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--imm-radius);
+  border: 1px solid var(--imm-accent);
+  background: var(--imm-surface-2);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.impmal-mobile-sheet .imm-btn:active,
+.impmal-mobile-sheet .imm-row:active,
+.impmal-mobile-sheet .imm-card-roll:active,
+.impmal-mobile-sheet .imm-char:active {
+  background: #3a2f24;
+  transform: scale(0.98);
+}
+.impmal-mobile-sheet .imm-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--imm-accent);
+  color: #1a140e;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.impmal-mobile-sheet .imm-quick {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+.impmal-mobile-sheet .imm-empty { color: var(--imm-muted); font-style: italic; }
+
+/* ---------- Panels ---------- */
+.impmal-mobile-sheet .imm-panels {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+.impmal-mobile-sheet .imm-panel {
+  display: none;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 4px 12px 24px;
+}
+.impmal-mobile-sheet .imm-panel.active { display: block; }
+.impmal-mobile-sheet .imm-panel h2 {
+  margin: 18px 0 8px;
+  border: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--imm-accent);
+}
+
+/* ---------- Characteristics ---------- */
+.impmal-mobile-sheet .imm-char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.impmal-mobile-sheet .imm-char {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  min-height: 76px;
+  border-radius: var(--imm-radius);
+  border: 1px solid var(--imm-border);
+  background: var(--imm-surface);
+}
+.impmal-mobile-sheet .imm-char-abbrev {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--imm-muted);
+}
+.impmal-mobile-sheet .imm-char-total {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--imm-accent-strong);
+}
+.impmal-mobile-sheet .imm-char-bonus {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.75rem;
+  color: var(--imm-muted);
+}
+
+/* ---------- Vitals ---------- */
+.impmal-mobile-sheet .imm-vitals {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.impmal-mobile-sheet .imm-vital {
+  padding: 8px;
+  border-radius: var(--imm-radius);
+  background: var(--imm-surface);
+  border: 1px solid var(--imm-border);
+}
+.impmal-mobile-sheet .imm-vital-label {
+  font-size: 0.8rem;
+  color: var(--imm-muted);
+  text-align: center;
+  margin-bottom: 4px;
+}
+.impmal-mobile-sheet .imm-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.impmal-mobile-sheet .imm-stepper > button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  border: 1px solid var(--imm-border);
+  background: var(--imm-surface-2);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.impmal-mobile-sheet .imm-stepper.small > button { width: 36px; height: 36px; }
+.impmal-mobile-sheet .imm-vital-value {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.impmal-mobile-sheet .imm-vital-value input {
+  width: 3ch;
+  min-width: 2.5ch;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--imm-text);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.impmal-mobile-sheet .imm-vital-value.wide input { width: 100%; }
+.impmal-mobile-sheet .imm-vital-value input::-webkit-outer-spin-button,
+.impmal-mobile-sheet .imm-vital-value input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.impmal-mobile-sheet .imm-max { color: var(--imm-muted); font-size: 0.95rem; }
+
+/* ---------- Lists / rows ---------- */
+.impmal-mobile-sheet .imm-list { list-style: none; margin: 0; padding: 0; }
+.impmal-mobile-sheet .imm-skill-filter {
+  width: 100%;
+  height: 44px;
+  margin: 10px 0 6px;
+  padding: 0 12px;
+  border-radius: var(--imm-radius);
+  border: 1px solid var(--imm-border);
+  background: var(--imm-surface);
+  color: var(--imm-text);
+  font-size: 16px; /* 16px stops iOS zooming on focus */
+}
+.impmal-mobile-sheet .imm-row,
+.impmal-mobile-sheet .imm-card-roll {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin: 0 0 6px;
+  border-radius: var(--imm-radius);
+  border: 1px solid var(--imm-border);
+  background: var(--imm-surface);
+  text-align: left;
+}
+.impmal-mobile-sheet .imm-row.static { cursor: default; }
+.impmal-mobile-sheet .imm-row img,
+.impmal-mobile-sheet .imm-card-roll img {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+.impmal-mobile-sheet .imm-spec {
+  margin-left: 18px;
+  width: calc(100% - 18px);
+  background: var(--imm-surface-2);
+}
+.impmal-mobile-sheet .imm-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.impmal-mobile-sheet .imm-row-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.impmal-mobile-sheet .imm-row-meta { font-size: 0.8rem; color: var(--imm-muted); }
+.impmal-mobile-sheet .imm-target {
+  min-width: 48px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--imm-accent);
+  color: #1a140e;
+  font-size: 1.2rem;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+.impmal-mobile-sheet .imm-dice { font-size: 1.4rem; color: var(--imm-accent); }
+
+/* ---------- Cards (weapons, powers) ---------- */
+.impmal-mobile-sheet .imm-card {
+  margin-bottom: 8px;
+  border-radius: var(--imm-radius);
+  background: var(--imm-surface);
+  border: 1px solid var(--imm-border);
+  overflow: hidden;
+}
+.impmal-mobile-sheet .imm-card .imm-card-roll { margin: 0; border: none; border-radius: 0; }
+.impmal-mobile-sheet .imm-card.unequipped { opacity: 0.65; }
+.impmal-mobile-sheet .imm-traits {
+  padding: 0 10px 8px 56px;
+  font-size: 0.8rem;
+  color: var(--imm-muted);
+}
+.impmal-mobile-sheet .imm-mag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px 56px;
+  border-top: 1px solid var(--imm-border);
+  font-size: 0.9rem;
+  color: var(--imm-muted);
+}
+.impmal-mobile-sheet .imm-mag-value { min-width: 64px; text-align: center; color: var(--imm-text); font-weight: 700; }
+
+/* ---------- Chat feed ---------- */
+.impmal-mobile-sheet .imm-chat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.impmal-mobile-sheet .imm-chat .chat-message { margin-bottom: 8px; }
+
+/* ---------- Bottom tab bar ---------- */
+.impmal-mobile-sheet .imm-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--imm-surface);
+  border-top: 1px solid var(--imm-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.impmal-mobile-sheet .imm-tab {
+  position: relative;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--imm-muted);
+  font-size: 0.72rem;
+}
+.impmal-mobile-sheet .imm-tab i { font-size: 1.2rem; }
+.impmal-mobile-sheet .imm-tab.active { color: var(--imm-accent-strong); box-shadow: inset 0 3px 0 var(--imm-accent); }
+.impmal-mobile-sheet .imm-badge {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--imm-danger);
+  color: white;
+  font-size: 0.7rem;
+  line-height: 18px;
+}
+.impmal-mobile-sheet .imm-badge[hidden] { display: none; }
+
+/* =========================================================
+   Mobile mode: full screen sheet, Foundry UI hidden,
+   other windows (roll dialogs etc.) sized to the phone
+   ========================================================= */
+
+body.impmal-mobile-active {
+  overflow: hidden;
+  touch-action: manipulation;
+}
+body.impmal-mobile-active #interface,
+body.impmal-mobile-active #tooltip,
+body.impmal-mobile-active #board { display: none !important; }
+
+body.impmal-mobile-active #impmal-mobile-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 50 !important; /* below ordinary windows (roll dialogs), above the canvas */
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.impmal-mobile-active > #notifications {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 8px;
+  right: 8px;
+  width: auto;
+  z-index: 10000;
+}
+
+/* Every other window (roll dialogs, item sheets, popout chat) fills the phone width */
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen),
+body.impmal-mobile-active .app.window-app {
+  left: 0 !important;
+  top: env(safe-area-inset-top) !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  max-height: calc(100dvh - env(safe-area-inset-top)) !important;
+  border-radius: 0 0 12px 12px;
+}
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) .window-content,
+body.impmal-mobile-active .app.window-app .window-content {
+  overflow-y: auto;
+  max-height: calc(100dvh - 60px);
+}
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) .window-header {
+  min-height: 44px;
+}
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) .window-header button.header-control {
+  min-width: 40px;
+  min-height: 40px;
+}
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) button,
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) select,
+body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) input:not([type=checkbox]):not([type=radio]) {
+  min-height: 40px;
+  font-size: 16px;
+}
+
+/* The menu / actor picker dialogs: stacked big buttons */
+.imm-menu-dialog .form-footer {
+  flex-direction: column;
+  gap: 8px;
+}
+.imm-menu-dialog .form-footer button { min-height: 48px; width: 100%; }

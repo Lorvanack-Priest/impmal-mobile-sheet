@@ -1,0 +1,37 @@
+# Imperium Maledictum: Mobile Sheet
+
+A Foundry VTT module that gives Warhammer 40,000: Imperium Maledictum players a phone-friendly character sheet. Players open the world's normal Foundry URL on their phone, log in, and get a full-screen, touch-sized sheet for their character. Every Test goes through the `impmal` system's own roll code, so the usual roll dialog opens and the result posts to the game's chat for everyone, exactly like a roll from the desktop sheet.
+
+Built for Foundry VTT v14 and `impmal` 4.x (also declares v13 as the minimum).
+
+## What's on the sheet
+
+- **Stats:** the nine characteristics (tap to roll), Wounds, Criticals, Fate, Corruption, Superiority, Warp Charge and Solars with +/− steppers, plus Initiative and Dodge buttons.
+- **Skills:** every skill and its specialisations with targets, a search box, tap to roll.
+- **Combat:** weapons (equipped first) with target, damage, range, traits and a magazine counter; trait attacks; psychic powers, Warp and Purge.
+- **Gear:** items that carry their own Test (medikits, talents with tests, ...), inventory and talents.
+- **Chat:** the last 25 visible chat messages, so players can see their results without leaving the sheet, plus a button to open the full chat window.
+
+## Installing
+
+1. Copy the `impmal-mobile-sheet` folder into your Foundry `Data/modules/` folder (or install from a manifest URL once one is hosted).
+2. Enable **Imperium Maledictum: Mobile Sheet** in the world's Module Management.
+3. Make sure each player's user has their character assigned (User Configuration → Character), or owns exactly one character.
+
+## How mobile mode works
+
+- **Setting "Mobile mode on this device"** (per device): *Auto* turns mobile mode on for touch devices with a phone-sized screen. *Always* forces it (handy to test on a desktop). *Never* keeps the normal interface.
+- GMs are skipped by Auto unless the world setting "Use mobile mode for the GM too" is on.
+- In mobile mode the Foundry interface and map are hidden, the sheet fills the screen, and roll dialogs and other windows are stretched to the phone's width.
+- The ⋮ menu lets players switch character, go back to the desktop view, open the full system sheet, or turn off the map on that device (sets Foundry's own "Disable Game Canvas" client setting; strongly recommended on phones for battery and speed).
+
+The sheet is also registered as an optional actor sheet called **Mobile Sheet**, so anyone can pick it from an actor's Sheet configuration on desktop too.
+
+## API
+
+```js
+const api = game.modules.get("impmal-mobile-sheet").api;
+api.open(actor);   // open full-screen sheet for an actor
+api.enter();       // turn on mobile mode now
+api.exit();        // back to the desktop view
+```
