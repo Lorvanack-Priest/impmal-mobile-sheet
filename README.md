@@ -14,7 +14,7 @@ Built for Foundry VTT v14 and `impmal` 4.x (also declares v13 as the minimum).
 
 ## Installing
 
-1. Copy the `impmal-mobile-sheet` folder into your Foundry `Data/modules/` folder (or install from a manifest URL once one is hosted).
+1. In Foundry, go to **Add-on Modules → Install Module** and search for *Imperium Maledictum: Mobile Sheet*, or paste this manifest URL: `https://github.com/Lorvanack-Priest/impmal-mobile-sheet/releases/latest/download/module.json`
 2. Enable **Imperium Maledictum: Mobile Sheet** in the world's Module Management.
 3. Make sure each player's user has their character assigned (User Configuration → Character), or owns exactly one character.
 
@@ -35,3 +35,9 @@ api.open(actor);   // open full-screen sheet for an actor
 api.enter();       // turn on mobile mode now
 api.exit();        // back to the desktop view
 ```
+
+## Releasing a new version
+
+1. Bump `version` and the tag in `download` in `module.json` and merge to `main` (the workflow also stamps both from the release tag, so the released files are always right).
+2. On GitHub, create a release with a tag like `v0.2.0`. The **Release** workflow builds `module.zip` and `module.json` and attaches them to the release.
+3. Add the new version on the module's foundryvtt.com package page using the manifest URL above.

@@ -1,0 +1,44 @@
+name: Release
+
+# Publishing a GitHub release (tag like v0.1.0) builds module.zip and
+# module.json and attaches them to that release. Foundry reads the manifest
+# from .../releases/latest/download/module.json, so the newest release is
+# always what users get.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stamp version, manifest and download URLs into module.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          VERSION="${TAG#v}"
+          BASE="https://github.com/${REPO}"
+          jq --arg version "$VERSION" \
+             --arg url "$BASE" \
+             --arg manifest "$BASE/releases/latest/download/module.json" \
+             --arg download "$BASE/releases/download/$TAG/module.zip" \
+             '.version = $version | .url = $url | .manifest = $manifest | .download = $download' \
+             module.json > module.json.tmp
+          mv module.json.tmp module.json
+          cat module.json
+
+      - name: Build module.zip
+        run: zip -r module.zip module.json README.md scripts styles templates lang
+
+      - name: Attach module.zip and module.json to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" module.zip module.json --clobber --repo "${{ github.repository }}"
