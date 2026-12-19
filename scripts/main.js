@@ -536,6 +536,63 @@ async function startCharGen() {
 }
 
 /* -------------------------------------------- */
+/*  Character creation: choose instead of drag   */
+/* -------------------------------------------- */
+
+const CHARGEN_STAGES = { OriginStage: "origin", FactionStage: "faction", RoleStage: "role" };
+
+/** All Items of one type the user can see: world Items plus every visible Item compendium. */
+async function itemsOfType(type) {
+  const out = [];
+  for (const pack of game.packs) {
+    if (pack.documentName !== "Item" || !pack.visible) continue;
+    try {
+      const index = await pack.getIndex({ fields: ["type", "img"] });
+      for (const e of index) if (e.type === type) out.push({ uuid: e.uuid, name: e.name, source: pack.title });
+    } catch { /* unreadable pack: skip */ }
+  }
+  for (const item of game.items) if (item.type === type && item.visible) out.push({ uuid: item.uuid, name: item.name, source: "" });
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The system's Origin, Faction and Role steps let you either roll on a table or
+ * drag an item in. Dragging doesn't work by touch, and rolling fails when the
+ * world has no table set up, so add a "Choose" button that feeds the chosen item
+ * to the stage's own drop handler.
+ */
+Hooks.on("renderChargenStage", (app, html) => {
+  const type = CHARGEN_STAGES[app.constructor.name];
+  if (!type || typeof app._onDrop !== "function") return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root || root.querySelector(".imm-chargen-choose")) return;
+  if (app.context?.[type]) return; // already chosen
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "imm-chargen-choose";
+  button.innerHTML = `<i class="fa-solid fa-list"></i> ${t("Chargen.Choose", { type: game.i18n.localize(CONFIG.Item.typeLabels?.[type] ?? type) })}`;
+  button.addEventListener("click", async () => {
+    const items = await itemsOfType(type);
+    if (!items.length) return ui.notifications.warn(t("Chargen.NoneFound", { type: game.i18n.localize(CONFIG.Item.typeLabels?.[type] ?? type) }));
+    const uuid = await foundry.applications.api.DialogV2.wait({
+      window: { title: t("Chargen.Choose", { type: game.i18n.localize(CONFIG.Item.typeLabels?.[type] ?? type) }) },
+      classes: ["imm-menu-dialog"],
+      content: "",
+      buttons: items.map((i, n) => ({ action: i.uuid, label: i.source ? `${i.name} (${i.source})` : i.name, default: n === 0 })),
+      rejectClose: false
+    });
+    if (!uuid) return;
+    const payload = JSON.stringify({ type: "Item", uuid });
+    await app._onDrop({ dataTransfer: { getData: () => payload }, preventDefault() {}, stopPropagation() {} });
+  });
+
+  const target = root.querySelector(".stage-details .buttons") ?? root.querySelector(".rolled-item");
+  if (target?.classList.contains("buttons")) target.append(button);
+  else target?.after(button);
+});
+
+/* -------------------------------------------- */
 /*  Item picker: add items from compendiums     */
 /* -------------------------------------------- */
 

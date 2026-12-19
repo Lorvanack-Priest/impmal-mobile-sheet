@@ -72,6 +72,10 @@
     "AllTypes": "All types",
     "NoResults": "Nothing matches. Try another name or type.",
     "NoCompendiums": "No item compendiums are visible to you. Ask your GM to let players see them.",
-    "CreateBlank": "Create a blank item instead"
+    "CreateBlank": "Create a blank item instead",
+    "Chargen": {
+      "Choose": "Choose {type}",
+      "NoneFound": "No {type} items found. They come with the Imperium Maledictum core rules module, or your GM can create them."
+    }
   }
 }

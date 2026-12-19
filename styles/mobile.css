@@ -555,3 +555,10 @@ body.imm-phone #hotbar.faded-ui {
   width: 100%;
   min-width: 0;
 }
+
+/* "Choose" button added to the character creator's Origin / Faction / Role steps */
+.imm-chargen-choose {
+  margin-top: 6px;
+  min-height: 40px;
+  width: 100%;
+}
