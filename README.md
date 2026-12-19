@@ -9,7 +9,7 @@ Built for Foundry VTT v14 and `impmal` 4.x (also declares v13 as the minimum).
 - **Stats:** the nine characteristics (tap to roll), Wounds, Criticals, Fate, Corruption, Superiority, Warp Charge and Solars with +/− steppers, plus Initiative and Dodge buttons.
 - **Skills:** every skill and its specialisations with targets, a search box, tap to roll.
 - **Combat:** weapons (equipped first) with target, damage, range, traits and a magazine counter; trait attacks; psychic powers, Warp and Purge.
-- **Gear:** items that carry their own Test (medikits, talents with tests, ...), inventory and talents.
+- **Gear:** an **Add item** button that searches every item compendium the player can see (or creates a blank item), items that carry their own Test, and the inventory with equip, quantity, details and delete controls.
 - **Chat:** the last 25 visible chat messages, so players can see their results without leaving the sheet, plus a button to open the full chat window.
 
 ## Installing
@@ -23,7 +23,7 @@ Built for Foundry VTT v14 and `impmal` 4.x (also declares v13 as the minimum).
 - **Setting "Mobile mode on this device"** (per device): *Auto* turns mobile mode on for touch devices with a phone-sized screen. *Always* forces it (handy to test on a desktop). *Never* keeps the normal interface.
 - GMs are skipped by Auto unless the world setting "Use mobile mode for the GM too" is on.
 - In mobile mode the Foundry interface and map are hidden, the sheet fills the screen, and roll dialogs and other windows are stretched to the phone's width.
-- The ⋮ menu lets players switch character, go back to the desktop view, open the full system sheet, or turn off the map on that device (sets Foundry's own "Disable Game Canvas" client setting; strongly recommended on phones for battery and speed).
+- The ⋮ menu lets players create a new character with the system's character creator, switch character, go back to the desktop view, open the full system sheet, or turn off the map on that device (sets Foundry's own "Disable Game Canvas" client setting; strongly recommended on phones for battery and speed).
 
 ## Phone fixes for the normal Foundry interface
 

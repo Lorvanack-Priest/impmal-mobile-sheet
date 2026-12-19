@@ -69,7 +69,12 @@ class ImpMalMobileSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       adjustMag: ImpMalMobileSheet.#onAdjustMag,
       toggleDetails: ImpMalMobileSheet.#onToggleDetails,
       openMenu: ImpMalMobileSheet.#onOpenMenu,
-      openFullChat: ImpMalMobileSheet.#onOpenFullChat
+      openFullChat: ImpMalMobileSheet.#onOpenFullChat,
+      addItem: ImpMalMobileSheet.#onAddItem,
+      openItem: ImpMalMobileSheet.#onOpenItem,
+      deleteItem: ImpMalMobileSheet.#onDeleteItem,
+      toggleEquip: ImpMalMobileSheet.#onToggleEquip,
+      adjustQuantity: ImpMalMobileSheet.#onAdjustQuantity
     }
   };
 
@@ -216,11 +221,17 @@ class ImpMalMobileSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         img: i.img,
         type: game.i18n.localize(CONFIG.Item.typeLabels?.[i.type] ?? i.type),
         quantity: i.system.quantity ?? 1,
-        equipped: safe(() => i.system.isEquipped, false)
+        equipped: safe(() => i.system.isEquipped, false),
+        equippable: i.system.equipped !== undefined
       }))
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
 
     context.talents = (actor.itemTypes?.talent ?? []).map((i) => ({ id: i.id, name: i.name, img: i.img }));
+    const shown = new Set(["weapon", "power", "specialisation", "talent", "trait"]);
+    context.otherItems = actor.items
+      .filter((i) => !shown.has(i.type) && !safe(() => i.system.isPhysical, false))
+      .map((i) => ({ id: i.id, name: i.name, img: i.img, type: game.i18n.localize(CONFIG.Item.typeLabels?.[i.type] ?? i.type) }))
+      .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
 
     // Chat feed (only rendered when the tab is visible, to keep phones fast)
     context.chat = this._activeTab === "chat" ? await this._prepareChat() : [];
@@ -370,6 +381,7 @@ class ImpMalMobileSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       icon: "fa-solid fa-map"
     });
     buttons.push({ action: "fullSheet", label: t("Menu.FullSheet"), icon: "fa-solid fa-file-lines" });
+    buttons.push({ action: "chargen", label: t("Menu.NewCharacter"), icon: "fa-solid fa-user-plus" });
     buttons.push({ action: "close", label: game.i18n.localize("Close"), icon: "fa-solid fa-xmark", default: true });
 
     const choice = await foundry.applications.api.DialogV2.wait({
@@ -388,6 +400,8 @@ class ImpMalMobileSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       case "canvas":
         await game.settings.set("core", "noCanvas", !noCanvas);
         return foundry.utils.debouncedReload?.() ?? window.location.reload();
+      case "chargen":
+        return startCharGen();
       case "fullSheet": {
         // Open the system's normal sheet for this actor
         const SheetClass = CONFIG.Actor.sheetClasses?.[this.actor.type]?.["impmal.CharacterSheet"]?.cls
@@ -396,6 +410,50 @@ class ImpMalMobileSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         return this.actor.sheet.render(true);
       }
     }
+  }
+
+  static #onAddItem() {
+    if (!this.isEditable) return;
+    return new ItemPicker(this.actor).render({ force: true });
+  }
+
+  static #onOpenItem(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    return item?.sheet.render(true);
+  }
+
+  static async #onDeleteItem(event, target) {
+    if (!this.isEditable) return;
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if (!item) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t("DeleteItem") },
+      content: `<p>${t("DeleteItemConfirm", { name: foundry.utils.escapeHTML(item.name) })}</p>`,
+      rejectClose: false
+    });
+    if (ok) return item.delete();
+  }
+
+  static async #onToggleEquip(event, target) {
+    if (!this.isEditable) return;
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if (!item) return;
+    // Characters hold weapons in hands (system sheet uses the same call); everything else uses system.equipped
+    const hands = this.actor.system.hands;
+    if (item.type === "weapon" && hands?.toggle) {
+      const hand = this.actor.system.handed === "left" ? "left" : "right";
+      return this.actor.update(hands.toggle(hand, item));
+    }
+    if (item.system.equipped === undefined) return;
+    return item.update({ "system.equipped.value": !item.system.equipped.value });
+  }
+
+  static async #onAdjustQuantity(event, target) {
+    if (!this.isEditable) return;
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if (!item) return;
+    const next = Math.max(0, (item.system.quantity ?? 1) + (Number(target.dataset.delta) || 0));
+    return item.update({ "system.quantity": next });
   }
 
   static #onOpenFullChat() {
@@ -458,6 +516,155 @@ const PhoneFixes = {
 };
 
 /* -------------------------------------------- */
+/*  Character creation                          */
+/* -------------------------------------------- */
+
+/**
+ * The system adds its "Character Creation" button to the Actors sidebar and does not
+ * expose the class, so press that button (the sidebar is hidden in mobile mode).
+ */
+async function startCharGen() {
+  const find = () => (ui.actors?.element instanceof HTMLElement ? ui.actors.element : document)
+    .querySelector("button.character-creation");
+  let button = find();
+  if (!button && ui.actors) {
+    await ui.actors.render({ force: true });
+    button = find();
+  }
+  if (button) return button.click();
+  ui.notifications.warn(t("Notify.NoCharGen"));
+}
+
+/* -------------------------------------------- */
+/*  Item picker: add items from compendiums     */
+/* -------------------------------------------- */
+
+const { ApplicationV2 } = foundry.applications.api;
+
+class ItemPicker extends ApplicationV2 {
+  static ADDABLE = ["weapon", "protection", "equipment", "ammo", "augmetic", "forceField", "modification", "talent", "power", "specialisation", "trait", "boonLiability", "corruption", "critical", "injury", "pack"];
+
+  constructor(actor, options = {}) {
+    super(options);
+    this.actor = actor;
+    this.query = "";
+    this.type = "";
+    this.results = [];
+    this.index = null;
+  }
+
+  static DEFAULT_OPTIONS = {
+    id: "imm-item-picker",
+    classes: ["impmal-mobile-sheet", "imm-item-picker"],
+    window: { title: "IMM.AddItem", resizable: true },
+    position: { width: 420, height: 640 }
+  };
+
+  /** Build one searchable list from every Item compendium the user can see, plus world Items. */
+  async _loadIndex() {
+    if (this.index) return this.index;
+    const entries = [];
+    for (const pack of game.packs) {
+      if (pack.documentName !== "Item" || !pack.visible) continue;
+      try {
+        const index = await pack.getIndex({ fields: ["type", "img"] });
+        for (const e of index) {
+          entries.push({ uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`, name: e.name, type: e.type, img: e.img, source: pack.title });
+        }
+      } catch (err) {
+        console.warn(`${MODULE_ID} | Could not index ${pack.collection}`, err);
+      }
+    }
+    for (const item of game.items) {
+      if (item.visible) entries.push({ uuid: item.uuid, name: item.name, type: item.type, img: item.img, source: game.i18n.localize("DOCUMENT.Items") });
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    this.index = entries;
+    return entries;
+  }
+
+  _typeLabel(type) {
+    return game.i18n.localize(CONFIG.Item.typeLabels?.[type] ?? type);
+  }
+
+  async _renderHTML() {
+    const index = await this._loadIndex();
+    const q = this.query.trim().toLowerCase();
+    this.results = index
+      .filter((e) => (!this.type || e.type === this.type) && (!q || e.name.toLowerCase().includes(q)))
+      .slice(0, 60);
+    const esc = foundry.utils.escapeHTML;
+    const types = [...new Set(index.map((e) => e.type))].filter((ty) => ItemPicker.ADDABLE.includes(ty) || this.type === ty).sort();
+    const el = document.createElement("div");
+    el.className = "imm-picker";
+    el.innerHTML = `
+      <div class="imm-picker-controls">
+        <input type="search" class="imm-skill-filter" name="query" placeholder="${esc(t("SearchItems"))}" value="${esc(this.query)}">
+        <select name="type" class="imm-picker-type">
+          <option value="">${esc(t("AllTypes"))}</option>
+          ${types.map((ty) => `<option value="${ty}" ${ty === this.type ? "selected" : ""}>${esc(this._typeLabel(ty))}</option>`).join("")}
+        </select>
+      </div>
+      <ul class="imm-list imm-picker-results">
+        ${this.results.map((r) => `
+          <li><button type="button" class="imm-row" data-uuid="${esc(r.uuid)}">
+            <img src="${esc(r.img ?? "icons/svg/item-bag.svg")}" alt="">
+            <span class="imm-row-main"><span class="imm-row-name">${esc(r.name)}</span>
+            <span class="imm-row-meta">${esc(this._typeLabel(r.type))} · ${esc(r.source)}</span></span>
+            <i class="fa-solid fa-plus imm-dice"></i>
+          </button></li>`).join("")}
+        ${this.results.length ? "" : `<p class="imm-empty">${esc(t(index.length ? "NoResults" : "NoCompendiums"))}</p>`}
+      </ul>
+      <button type="button" class="imm-btn imm-picker-blank"><i class="fa-solid fa-file-circle-plus"></i> ${esc(t("CreateBlank"))}</button>`;
+    return el;
+  }
+
+  _replaceHTML(result, content) {
+    const hadFocus = content.querySelector("input[name=query]") === document.activeElement;
+    content.replaceChildren(result);
+    const input = content.querySelector("input[name=query]");
+    if (hadFocus) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const html = this.element;
+    const input = html.querySelector("input[name=query]");
+    input.addEventListener("input", foundry.utils.debounce((ev) => {
+      this.query = ev.target.value;
+      this.render();
+    }, 250));
+    html.querySelector("select[name=type]").addEventListener("change", (ev) => {
+      this.type = ev.target.value;
+      this.render();
+    });
+    html.querySelectorAll("button[data-uuid]").forEach((b) => b.addEventListener("click", () => this._add(b.dataset.uuid, b)));
+    html.querySelector(".imm-picker-blank").addEventListener("click", () => this._createBlank());
+  }
+
+  async _add(uuid, button) {
+    const doc = await fromUuid(uuid);
+    if (!doc) return;
+    button.disabled = true;
+    await this.actor.createEmbeddedDocuments("Item", [doc.toObject()]);
+    ui.notifications.info(t("Notify.Added", { name: doc.name, actor: this.actor.name }));
+    button.disabled = false;
+  }
+
+  async _createBlank() {
+    const types = ItemPicker.ADDABLE.filter((ty) => CONFIG.Item.dataModels?.[ty] || game.documentTypes?.Item?.includes(ty));
+    const item = await Item.implementation.createDialog({}, { parent: this.actor }, { types });
+    if (item) {
+      this.close();
+      item.sheet?.render(true);
+    }
+  }
+}
+
+/* -------------------------------------------- */
 /*  Mobile mode                                 */
 /* -------------------------------------------- */
 
@@ -514,7 +721,15 @@ class MobileMode {
       const owned = this.ownedActors();
       if (owned.length === 1 && !force) actor = owned[0];
       else if (owned.length === 0) {
-        ui.notifications.warn(t("Notify.NoActor"));
+        const create = await foundry.applications.api.DialogV2.confirm({
+          window: { title: t("PickActor") },
+          classes: ["imm-menu-dialog"],
+          content: `<p>${t("Notify.NoActor")}</p>`,
+          yes: { label: t("Menu.NewCharacter"), icon: "fa-solid fa-user-plus" },
+          no: { label: game.i18n.localize("Cancel") },
+          rejectClose: false
+        });
+        if (create) startCharGen();
         return null;
       } else {
         const id = await foundry.applications.api.DialogV2.wait({
@@ -632,4 +847,12 @@ Hooks.on("deleteChatMessage", () => {
   for (const app of foundry.applications.instances.values()) {
     if (app instanceof ImpMalMobileSheet && app._activeTab === "chat" && app.rendered) app.render();
   }
+});
+
+// A character made with the system's character creator: open it if mobile mode has nothing open yet
+Hooks.on("createActor", (actor) => {
+  if (!MobileMode.active || game.user.isGM || actor.type !== "character") return;
+  if (MobileMode.sheet?.rendered) return;
+  // Ownership may arrive a moment after creation when a GM created it on the player's behalf
+  setTimeout(() => { if (actor.isOwner && !MobileMode.sheet?.rendered) MobileMode.open(actor); }, 500);
 });

@@ -102,6 +102,11 @@
           {{#if target}}<span class="imm-target">{{target}}</span>{{/if}}
         </button>
         {{#if traits}}<div class="imm-traits">{{traits}}</div>{{/if}}
+        <div class="imm-item-tools">
+          {{#if @root.editable}}<button type="button" class="imm-chip {{#if equipped}}on{{/if}}" data-action="toggleEquip"><i class="fa-solid fa-hand-fist"></i> {{#if equipped}}{{localize "IMM.Equipped"}}{{else}}{{localize "IMM.Equip"}}{{/if}}</button>{{/if}}
+          <button type="button" class="imm-chip" data-action="openItem"><i class="fa-solid fa-circle-info"></i> {{localize "IMM.Details"}}</button>
+          {{#if @root.editable}}<button type="button" class="imm-chip danger" data-action="deleteItem" aria-label="{{localize "IMM.DeleteItem"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        </div>
         {{#if isRanged}}{{#if magMax}}
         <div class="imm-mag">
           <span>{{localize "IMM.Mag"}}</span>
@@ -154,6 +159,11 @@
 
     {{!-- ================= GEAR ================= --}}
     <section class="imm-panel {{#if (eq activeTab "gear")}}active{{/if}}" data-tab="gear">
+      {{#if editable}}
+      <div class="imm-quick">
+        <button type="button" class="imm-btn" data-action="addItem"><i class="fa-solid fa-plus"></i> {{localize "IMM.AddItem"}}</button>
+      </div>
+      {{/if}}
       {{#if usable.length}}
       <h2>{{localize "IMM.Usable"}}</h2>
       {{#each usable}}
@@ -174,13 +184,25 @@
       {{#unless gear.length}}<p class="imm-empty">{{localize "IMM.NoGear"}}</p>{{/unless}}
       <ul class="imm-list">
         {{#each gear}}
-        <li class="imm-row static" data-item-id="{{id}}">
-          <img src="{{img}}" alt="">
-          <span class="imm-row-main">
-            <span class="imm-row-name">{{name}}</span>
-            <span class="imm-row-meta">{{type}}{{#if equipped}} · {{localize "IMM.Equipped"}}{{/if}}</span>
-          </span>
-          {{#if (gt quantity 1)}}<span class="imm-pill">×{{quantity}}</span>{{/if}}
+        <li class="imm-card" data-item-id="{{id}}">
+          <button type="button" class="imm-card-roll" data-action="openItem">
+            <img src="{{img}}" alt="">
+            <span class="imm-row-main">
+              <span class="imm-row-name">{{name}}</span>
+              <span class="imm-row-meta">{{type}}</span>
+            </span>
+          </button>
+          {{#if @root.editable}}
+          <div class="imm-item-tools">
+            {{#if equippable}}<button type="button" class="imm-chip {{#if equipped}}on{{/if}}" data-action="toggleEquip"><i class="fa-solid fa-shirt"></i> {{#if equipped}}{{localize "IMM.Equipped"}}{{else}}{{localize "IMM.Equip"}}{{/if}}</button>{{/if}}
+            <div class="imm-stepper small">
+              <button type="button" data-action="adjustQuantity" data-delta="-1">−</button>
+              <span class="imm-mag-value">×{{quantity}}</span>
+              <button type="button" data-action="adjustQuantity" data-delta="1">+</button>
+            </div>
+            <button type="button" class="imm-chip danger" data-action="deleteItem" aria-label="{{localize "IMM.DeleteItem"}}"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          {{else}}{{#if (gt quantity 1)}}<div class="imm-item-tools"><span class="imm-pill">×{{quantity}}</span></div>{{/if}}{{/if}}
         </li>
         {{/each}}
       </ul>
@@ -189,7 +211,20 @@
       <h2>{{localize "IMM.Talents"}}</h2>
       <ul class="imm-list">
         {{#each talents}}
-        <li class="imm-row static"><img src="{{img}}" alt=""><span class="imm-row-main"><span class="imm-row-name">{{name}}</span></span></li>
+        <li class="imm-card" data-item-id="{{id}}">
+          <button type="button" class="imm-card-roll" data-action="openItem"><img src="{{img}}" alt=""><span class="imm-row-main"><span class="imm-row-name">{{name}}</span></span></button>
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+
+      {{#if otherItems.length}}
+      <h2>{{localize "IMM.Other"}}</h2>
+      <ul class="imm-list">
+        {{#each otherItems}}
+        <li class="imm-card" data-item-id="{{id}}">
+          <button type="button" class="imm-card-roll" data-action="openItem"><img src="{{img}}" alt=""><span class="imm-row-main"><span class="imm-row-name">{{name}}</span><span class="imm-row-meta">{{type}}</span></span></button>
+        </li>
         {{/each}}
       </ul>
       {{/if}}

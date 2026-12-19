@@ -472,3 +472,86 @@ body.imm-phone #sidebar-tabs.faded-ui,
 body.imm-phone #hotbar.faded-ui {
   opacity: 1 !important;
 }
+
+/* ---------- Item tools (equip / details / quantity / delete) ---------- */
+.impmal-mobile-sheet .imm-item-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px 8px 56px;
+}
+.impmal-mobile-sheet .imm-item-tools .imm-stepper { margin-left: auto; }
+.impmal-mobile-sheet .imm-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--imm-border);
+  background: var(--imm-surface-2);
+  font-size: 0.85rem;
+  width: auto;
+  flex: 0 0 auto;
+}
+.impmal-mobile-sheet .imm-chip.on { border-color: var(--imm-accent); color: var(--imm-accent-strong); }
+.impmal-mobile-sheet .imm-chip.danger { color: #e07b74; }
+.impmal-mobile-sheet .imm-list > .imm-card { list-style: none; }
+
+/* ---------- Item picker ---------- */
+.imm-item-picker .window-content { padding: 0 12px 12px; display: flex; flex-direction: column; overflow: hidden; }
+.imm-item-picker .imm-picker { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 8px; }
+.imm-item-picker .imm-picker-controls { display: flex; flex-direction: column; gap: 6px; }
+.imm-item-picker .imm-picker-type {
+  height: 44px;
+  border-radius: var(--imm-radius);
+  background: var(--imm-surface);
+  color: var(--imm-text);
+  border: 1px solid var(--imm-border);
+  font-size: 16px;
+}
+.imm-item-picker .imm-picker-results { flex: 1; min-height: 0; overflow-y: auto; }
+.imm-item-picker .imm-picker-blank { flex: 0 0 auto; }
+
+/* =========================================================
+   Roll dialogs (warhammer-lib) on phones: stack the fields and the
+   "Dialog Modifiers" column, let labels sit above their inputs so
+   selects like Difficulty are never cut off, and let the window scroll.
+   ========================================================= */
+:is(body.impmal-mobile-active, body.imm-phone) .warhammer.roll-dialog-v2 {
+  height: auto !important;
+  max-height: 100dvh !important;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .warhammer.roll-dialog-v2 .window-content {
+  overflow-y: auto !important;
+  max-height: calc(100dvh - 60px);
+}
+:is(body.impmal-mobile-active, body.imm-phone) .warhammer.roll-dialog-v2 .dialog-base {
+  flex-direction: column;
+  height: auto;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .warhammer.roll-dialog-v2 .dialog-base .dialog-fields {
+  overflow: visible;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .warhammer.roll-dialog-v2 .dialog-modifiers .modifier {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .application:not(#impmal-mobile-fullscreen) .form-group {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .application:not(#impmal-mobile-fullscreen) .form-group > label {
+  flex: 1 0 100%;
+  max-width: 100%;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .application:not(#impmal-mobile-fullscreen) .form-group > .form-fields {
+  flex: 1 0 100%;
+  max-width: 100%;
+}
+:is(body.impmal-mobile-active, body.imm-phone) .application:not(#impmal-mobile-fullscreen) .form-group select {
+  width: 100%;
+  min-width: 0;
+}
