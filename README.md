@@ -30,7 +30,7 @@ Built for Foundry VTT v14 and `impmal` 4.x (also declares v13 as the minimum).
 On phones (touch screen, small display) the module also:
 
 - hides Foundry's "requires a usable window dimensions of 1024px by 768px" error once the world has loaded. The same warning on the login (join) screen comes from Foundry before any module loads, so it can only be closed with its ✕ there;
-- stops the right-hand sidebar from collapsing when you tap the button of the tab that's already open. The collapse arrow still collapses it.
+- keeps the right-hand sidebar buttons (and the hotbar) fully visible. Foundry fades them out when they aren't hovered, and on a touch screen that happens right after every tap.
 
 The sheet is also registered as an optional actor sheet called **Mobile Sheet**, so anyone can pick it from an actor's Sheet configuration on desktop too.
 

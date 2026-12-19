@@ -460,3 +460,15 @@ body.impmal-mobile-active .application:not(#impmal-mobile-fullscreen) input:not(
   gap: 8px;
 }
 .imm-menu-dialog .form-footer button { min-height: 48px; width: 100%; }
+
+/* =========================================================
+   Phones, normal Foundry interface
+   The sidebar tab buttons use Foundry's "faded-ui" class: they fade to the
+   user's "UI fade opacity" when not hovered. On a touch screen the hover ends
+   after each tap, so the whole right-hand column fades away. Keep it solid.
+   ========================================================= */
+body.imm-phone #sidebar .faded-ui,
+body.imm-phone #sidebar-tabs.faded-ui,
+body.imm-phone #hotbar.faded-ui {
+  opacity: 1 !important;
+}
