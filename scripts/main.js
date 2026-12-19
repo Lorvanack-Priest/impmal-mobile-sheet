@@ -408,6 +408,103 @@ class ImpMalMobileSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 }
 
+/** A touch-first device with a phone-sized (or small tablet) screen. */
+function isPhone() {
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches;
+  const small = Math.min(window.screen?.width ?? 9999, window.screen?.height ?? 9999) < 820
+    || window.innerWidth < 820;
+  return Boolean(coarse && small);
+}
+
+/* -------------------------------------------- */
+/*  Phone fixes for the normal Foundry UI       */
+/*  (apply on phones even outside mobile mode)  */
+/* -------------------------------------------- */
+
+const PhoneFixes = {
+  /** Matches Foundry's "requires a usable window dimensions of 1024px by 768px" error. */
+  lowResPattern: /usable window dimensions|1024\s*px\s*by\s*7\d\dpx/i,
+
+  isLowRes(message) {
+    const text = message instanceof Error ? message.message : String(message ?? "");
+    if (this.lowResPattern.test(text)) return true;
+    // Non-English clients: compare against Foundry's own (localized) string, if the key resolves
+    for (const key of ["ERROR.LowResolution", "ERROR.LowResolutionScale"]) {
+      if (text === key) return true;
+      const localized = game.i18n?.has?.(key) ? game.i18n.localize(key) : null;
+      const head = localized?.split("{")[0]?.trim();
+      if (head && head.length > 20 && text.startsWith(head)) return true;
+    }
+    return false;
+  },
+
+  /** Drop the low-resolution warning before it is ever shown. */
+  patchNotifications() {
+    if (this._notifyPatched) return;
+    const proto = foundry.applications?.ui?.Notifications?.prototype ?? ui.notifications?.constructor?.prototype;
+    if (!proto?.notify) return;
+    const original = proto.notify;
+    proto.notify = function (message, type, options) {
+      if (PhoneFixes.isLowRes(message)) {
+        console.info(`${MODULE_ID} | Hid the low-resolution warning on this phone.`);
+        return null;
+      }
+      return original.call(this, message, type, options);
+    };
+    this._notifyPatched = true;
+  },
+
+  /** Remove a warning that was already on screen before the patch ran. */
+  removeShownWarnings() {
+    const el = ui.notifications?.element ?? document.getElementById("notifications");
+    el?.querySelectorAll(".notification").forEach((n) => {
+      if (PhoneFixes.isLowRes(n.textContent)) n.remove();
+    });
+  },
+
+  /**
+   * Foundry collapses the right-hand sidebar when you tap the button of the tab
+   * that is already open. On a phone that hides the panel by accident, so a tap on
+   * a tab button never collapses it. The dedicated collapse arrow still works.
+   */
+  patchSidebar() {
+    const sidebar = ui.sidebar;
+    if (!sidebar || sidebar._immPatched) return;
+    const root = sidebar.element instanceof HTMLElement ? sidebar.element : sidebar.element?.[0];
+    if (!root) return;
+
+    let tabTap = false;
+    root.addEventListener("pointerdown", (ev) => {
+      const button = ev.target.closest("button, a, [data-tab], [data-action]");
+      const isCollapseControl = button?.matches?.(
+        "[data-action=toggleState], [data-action=collapse], [data-action=toggleCollapse], .collapse, [data-tooltip*=ollapse], [aria-label*=ollapse]"
+      );
+      tabTap = Boolean(button && !isCollapseControl && (button.dataset.tab || button.dataset.action === "tab"));
+    }, true);
+    root.addEventListener("click", () => setTimeout(() => (tabTap = false), 0));
+
+    const blocked = () => tabTap;
+    const wrap = (name, isCollapsing) => {
+      const original = sidebar[name];
+      if (typeof original !== "function") return;
+      sidebar[name] = function (...args) {
+        if (blocked() && isCollapsing.call(this, ...args)) {
+          tabTap = false;
+          return this.expanded ?? true;
+        }
+        return original.apply(this, args);
+      };
+    };
+    // v13/v14 ApplicationV2 sidebar
+    wrap("toggleExpanded", function (expanded) { return (expanded ?? !this.expanded) === false; });
+    wrap("collapse", () => true);
+    // Older API name, harmless if absent
+    wrap("toggleCollapsed", function (collapsed) { return collapsed ?? !this._collapsed; });
+
+    sidebar._immPatched = true;
+  }
+};
+
 /* -------------------------------------------- */
 /*  Mobile mode                                 */
 /* -------------------------------------------- */
@@ -420,11 +517,7 @@ class MobileMode {
     const mode = game.settings.get(MODULE_ID, "mode");
     if (mode === "always") return true;
     if (mode === "never") return false;
-    // auto: touch-first device with a phone-sized screen
-    const coarse = window.matchMedia?.("(pointer: coarse)").matches;
-    const small = Math.min(window.screen?.width ?? 9999, window.screen?.height ?? 9999) < 820
-      || window.innerWidth < 820;
-    return Boolean(coarse && small);
+    return isPhone();
   }
 
   static enter() {
@@ -505,6 +598,9 @@ class MobileMode {
 /* -------------------------------------------- */
 
 Hooks.once("init", () => {
+  // Hide Foundry's "window too small" error on phones (it can't be fixed by the player)
+  if (isPhone()) PhoneFixes.patchNotifications();
+
   game.settings.register(MODULE_ID, "mode", {
     name: "IMM.Settings.Mode.Name",
     hint: "IMM.Settings.Mode.Hint",
@@ -548,6 +644,13 @@ Hooks.once("ready", () => {
     exit: () => MobileMode.exit(),
     SheetClass: ImpMalMobileSheet
   };
+
+  if (isPhone()) {
+    PhoneFixes.patchNotifications();
+    PhoneFixes.removeShownWarnings();
+    PhoneFixes.patchSidebar();
+    Hooks.once("canvasReady", () => PhoneFixes.removeShownWarnings());
+  }
 
   const isGM = game.user.isGM;
   const forced = game.settings.get(MODULE_ID, "mode") === "always";

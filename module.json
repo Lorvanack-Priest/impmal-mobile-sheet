@@ -2,7 +2,7 @@
   "id": "impmal-mobile-sheet",
   "title": "Imperium Maledictum: Mobile Sheet",
   "description": "A phone-friendly character sheet for Warhammer 40,000: Imperium Maledictum. Players open the Foundry world on their phone and get a full-screen, touch-sized sheet. Every Test runs through the system's own roll code, so results post to the game's chat exactly like rolls from the normal sheet.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "authors": [
     {
       "name": "Lorvanack"
@@ -38,5 +38,5 @@
   ],
   "url": "https://github.com/Lorvanack-Priest/impmal-mobile-sheet",
   "manifest": "https://github.com/Lorvanack-Priest/impmal-mobile-sheet/releases/latest/download/module.json",
-  "download": "https://github.com/Lorvanack-Priest/impmal-mobile-sheet/releases/download/v0.1.0/module.zip"
+  "download": "https://github.com/Lorvanack-Priest/impmal-mobile-sheet/releases/download/v0.1.1/module.zip"
 }

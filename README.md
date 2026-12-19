@@ -25,6 +25,13 @@ Built for Foundry VTT v14 and `impmal` 4.x (also declares v13 as the minimum).
 - In mobile mode the Foundry interface and map are hidden, the sheet fills the screen, and roll dialogs and other windows are stretched to the phone's width.
 - The ⋮ menu lets players switch character, go back to the desktop view, open the full system sheet, or turn off the map on that device (sets Foundry's own "Disable Game Canvas" client setting; strongly recommended on phones for battery and speed).
 
+## Phone fixes for the normal Foundry interface
+
+On phones (touch screen, small display) the module also:
+
+- hides Foundry's "requires a usable window dimensions of 1024px by 768px" error once the world has loaded. The same warning on the login (join) screen comes from Foundry before any module loads, so it can only be closed with its ✕ there;
+- stops the right-hand sidebar from collapsing when you tap the button of the tab that's already open. The collapse arrow still collapses it.
+
 The sheet is also registered as an optional actor sheet called **Mobile Sheet**, so anyone can pick it from an actor's Sheet configuration on desktop too.
 
 ## API
